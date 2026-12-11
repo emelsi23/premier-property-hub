@@ -2,10 +2,19 @@
 @model ApartamentosRenta.Pages.Reserva.IndexModel
 @{
     Layout = null;
-    ViewData["Title"] = "Protocolo de Seguridad y Reserva";
+    ViewData["Title"] = "Reserva de visita con exclusividad";
     var deposit = Model.PaymentSettings.DepositAmount;
     var noShow = Model.PaymentSettings.NoShowFee;
     var refund = Math.Max(0, deposit - noShow);
+    var agentPhoto = Model.AgentPublicSlug switch
+    {
+        "maria-angelica" => "/images/agents/maria-angelica.png",
+        "marisol-delgado" => "/images/agents/marisol-delgado.png",
+        "victor-lopez" => "/images/agents/victor-lopez.png",
+        "omar-aguilar-velasquez" => "/images/agents/omar-aguilar-velasquez.jpg",
+        "alexis-morgan" => "/images/agents/roberto-j-guzman.png",
+        _ => (string?)null
+    };
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -17,9 +26,70 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/reserva.css" asp-append-version="true" />
+    <link rel="preload" as="image" href="~/images/reserva/bg-keys.jpg" asp-append-version="true" />
+    <link rel="preload" as="image" href="~/images/reserva/hero-home.jpg" asp-append-version="true" />
 </head>
 <body class="reserva-body">
+    <div class="reserva-page-ambient" aria-hidden="true">
+        <img src="/images/reserva/bg-keys.jpg" alt="" class="reserva-page-ambient-img" asp-append-version="true" />
+    </div>
     <div class="reserva-shell">
+        @if (!Model.AgentNotFound)
+        {
+        <section class="reserva-hero" aria-labelledby="reservaHeroTitle">
+            <img src="/images/reserva/hero-home.jpg" alt="Casa en venta o renta" class="reserva-hero-bg" asp-append-version="true" />
+            <div class="reserva-hero-overlay"></div>
+            <div class="reserva-hero-layout">
+                <div class="reserva-hero-inner">
+                    <p class="reserva-hero-badge">Visita con fecha garantizada · REMAX</p>
+                    <h1 id="reservaHeroTitle" class="reserva-hero-title">Reserve su cita y asegure la propiedad para su visita</h1>
+                    <p class="reserva-hero-text">
+                        El depósito no es solo un trámite: <strong>activa la exclusividad de su fecha</strong>.
+                        Mientras su cita está confirmada, pausamos otras visitas para que llegue con tranquilidad.
+                    </p>
+                    @if (!string.IsNullOrEmpty(agentPhoto))
+                    {
+                        <div class="reserva-agent-chip">
+                            <img src="@agentPhoto" alt="" width="44" height="44" class="reserva-agent-chip-photo" />
+                            <div>
+                                <span class="reserva-agent-chip-label">Su agente</span>
+                                <strong>@Model.AgentDisplayName</strong>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <figure class="reserva-hero-visual">
+                    <img src="/images/reserva/hero-living.jpg" alt="Interior de propiedad en visita guiada" asp-append-version="true" width="420" height="280" />
+                    <figcaption>Exclusividad de cita · Proceso REMAX</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <div class="reserva-trust-strip">
+            <div class="reserva-trust-item">
+                <span class="reserva-trust-icon" aria-hidden="true">🏠</span>
+                <div>
+                    <strong>Exclusividad de visita</strong>
+                    <p>Su fecha queda reservada mientras el proceso está activo.</p>
+                </div>
+            </div>
+            <div class="reserva-trust-item">
+                <span class="reserva-trust-icon" aria-hidden="true">🤝</span>
+                <div>
+                    <strong>Evita sorpresas</strong>
+                    <p>Otros corredores también pueden mostrar la misma propiedad; el depósito ayuda a frenar rentas antes de su cita.</p>
+                </div>
+            </div>
+            <div class="reserva-trust-item">
+                <span class="reserva-trust-icon" aria-hidden="true">✓</span>
+                <div>
+                    <strong>Depósito protegido</strong>
+                    <p>Reembolsable o aplicable a la renta según los términos que ve abajo.</p>
+                </div>
+            </div>
+        </div>
+        }
+
         <div class="reserva-doc">
             @if (Model.AgentNotFound)
             {
@@ -45,16 +115,35 @@
                         <p class="reserva-doc-by">By REMAX · Agente @Model.AgentDisplayName</p>
                     </div>
                 </div>
-                <p class="reserva-doc-code">Documento REMAX-ELITE-2026-V</p>
-                <h1 class="reserva-doc-title">Protocolo de Seguridad y Reserva de Propiedad</h1>
+                <p class="reserva-doc-code">Protocolo REMAX · Premier Property Hub</p>
+                <h2 class="reserva-doc-title">Complete los datos de su visita</h2>
                 <p class="reserva-doc-lead">
-                    Complete este protocolo de forma segura. Su reserva queda protegida y el depósito es reembolsable según los términos.
+                    Son pocos pasos. Al finalizar, realizará un depósito de <strong>$@deposit.ToString("N2") USD</strong> para
+                    <strong>bloquear su fecha</strong> y dar inicio al proceso con transparencia.
                     @if (Model.PaymentSettings.RequireIdentitySelfie)
                     {
-                        <text> Al firmar, podrá verificar su identidad con documento y selfie (opcional) o continuar directo al pago.</text>
+                        <text> Puede verificar su identidad (opcional) antes del pago.</text>
                     }
                 </p>
+                <ol class="reserva-flow-hint" aria-label="Pasos del proceso">
+                    <li><span>1</span> Datos de visita</li>
+                    <li><span>2</span> Entender el depósito</li>
+                    <li><span>3</span> Firma</li>
+                    <li><span>4</span> Pago y confirmación</li>
+                </ol>
             </header>
+
+            <aside class="reserva-explain" role="note">
+                <h3 class="reserva-explain-title">¿Por qué pagar antes de la visita?</h3>
+                <p>
+                    En el mercado actual, <strong>la misma vivienda puede estar disponible con varios corredores</strong>.
+                    Sin una reserva confirmada, otra persona podría aplicar o rentar antes de su cita.
+                </p>
+                <p>
+                    Su depósito formaliza la <strong>exclusividad de su horario</strong>: usted llega sabiendo que su agente
+                    está priorizando su visita y que el inmueble no se ofrecerá en paralelo a otros durante ese proceso.
+                </p>
+            </aside>
 
             <form id="reservaForm" class="reserva-form" novalidate>
                 <section class="reserva-section">
@@ -121,19 +210,27 @@
                 <section class="reserva-section">
                     <div class="reserva-section-head">
                         <span class="reserva-step">03</span>
-                        <h2>Términos del depósito de reserva</h2>
+                        <h2>Depósito de exclusividad para su visita</h2>
                     </div>
-                    <div class="reserva-deposit">
+                    <div class="reserva-deposit reserva-deposit-featured">
+                        <div class="reserva-deposit-highlight">
+                            <p class="reserva-deposit-highlight-label">Lo más importante</p>
+                            <p class="reserva-deposit-highlight-text">
+                                Este pago <strong>asegura su fecha</strong> y permite a su agente <strong>detener visitas concurrentes</strong>
+                                mientras usted completa el proceso — para que no pierda la oportunidad por una renta de último momento.
+                            </p>
+                        </div>
                         <div class="reserva-deposit-amount">
-                            <span>Depósito de reserva protegido</span>
-                            <strong>$@deposit.ToString("N2") USD</strong>
+                            <span>Monto del depósito (USD)</span>
+                            <strong>$@deposit.ToString("N2")</strong>
                         </div>
                         <ul>
-                            <li><strong>Garantía total de reembolso:</strong> si decide no continuar después de la visita, se le reembolsa el 100% del depósito.</li>
-                            <li><strong>Crédito a su renta:</strong> si renta la propiedad, el 100% del depósito se aplica al primer mes — no pierde ese dinero.</li>
-                            <li><strong>Política de inasistencia:</strong> cancelación o no-show sin aviso de 24 horas genera un cargo administrativo de $@noShow.ToString("N2") (reembolso $@refund.ToString("N2")).</li>
-                            <li><strong>Reserva exclusiva y segura:</strong> mientras su cita esté activa, la propiedad no se ofrece a terceros.</li>
-                            <li><strong>Proceso verificado REMAX:</strong> su depósito queda documentado y respaldado bajo nuestro protocolo de transparencia.</li>
+                            <li><strong>Exclusividad de cita:</strong> su horario queda reservado; priorizamos su visita frente a otros interesados en la misma propiedad.</li>
+                            <li><strong>Tranquilidad ante otros corredores:</strong> reduce el riesgo de que la unidad se rente antes de su cita con otro listing.</li>
+                            <li><strong>Reembolso si no continúa:</strong> si después de visitar decide no rentar, se reembolsa el 100% del depósito (según protocolo).</li>
+                            <li><strong>Se aplica a la renta:</strong> si firma contrato, el 100% del depósito credita su primer mes.</li>
+                            <li><strong>Cancelación / no-show:</strong> sin aviso con 24 h de anticipación, cargo administrativo de $@noShow.ToString("N2") (reembolso $@refund.ToString("N2")).</li>
+                            <li><strong>Respaldo REMAX:</strong> pago documentado, firmado y verificado por su agente @Model.AgentDisplayName.</li>
                         </ul>
                         <div class="reserva-trust-row" aria-hidden="true">
                             <span>Depósito protegido</span>
@@ -145,7 +242,8 @@
                     <div class="reserva-confirm-ask">
                         <p class="reserva-confirm-ask-title">Confirmación de acuerdo</p>
                         <p class="reserva-confirm-ask-text">
-                            ¿Está de acuerdo en proceder con el depósito de <strong>$@deposit.ToString("N2") USD</strong> para reservar su cita de manera segura y exclusiva?
+                            ¿Confirma que desea pagar <strong>$@deposit.ToString("N2") USD</strong> para
+                            <strong>bloquear su fecha de visita</strong> y activar la exclusividad del proceso con su agente?
                         </p>
                         <div class="reserva-toggles" role="radiogroup" aria-label="Acuerdo de pago del depósito">
                             <label class="reserva-toggle">
@@ -235,9 +333,12 @@
     @* Payment modal *@
     <div class="reserva-overlay" id="paymentModal" hidden>
         <div class="reserva-modal reserva-modal-wide" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
-            <h2 id="paymentTitle">Pago del depósito de reserva</h2>
-            <p class="reserva-modal-text">Monto a pagar: <strong id="payAmount">$@deposit.ToString("N2") USD</strong></p>
-            <p class="reserva-modal-sub">Elija un método, realice el pago y suba su comprobante.</p>
+            <h2 id="paymentTitle">Último paso: active su exclusividad</h2>
+            <div class="reserva-modal-callout">
+                Al completar este pago, su fecha queda <strong>oficialmente reservada</strong> y su agente puede pausar otras visitas mientras avanza su proceso.
+            </div>
+            <p class="reserva-modal-text">Monto del depósito: <strong id="payAmount">$@deposit.ToString("N2") USD</strong></p>
+            <p class="reserva-modal-sub">Elija un método, pague y suba el comprobante. Revisaremos su pago en breve.</p>
 
             <div class="reserva-pay-methods" id="payMethods">
                 <button type="button" class="reserva-pay-card" data-method="Zelle" id="payZelleBtn">
@@ -287,7 +388,7 @@
                 <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
             </div>
             <h2 id="waitingTitle">Verificando su pago</h2>
-            <p class="reserva-modal-text">Recibimos su comprobante. Nuestro equipo lo está revisando para confirmar su cita.</p>
+            <p class="reserva-modal-text">Recibimos su comprobante. Al aprobarlo, su <strong>fecha quedará bloqueada con exclusividad</strong> y le enviaremos su código de confirmación.</p>
             <p class="reserva-modal-sub reserva-waiting-note"><strong>No cierre ni refresque esta página.</strong> En cuanto el pago sea aprobado, verá aquí su código de confirmación.</p>
             <div class="reserva-waiting-pulse" aria-hidden="true"></div>
         </div>

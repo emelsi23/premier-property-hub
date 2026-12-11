@@ -43,28 +43,28 @@ public class StampsModel(AppDbContext context) : PageModel
         var propiedad = await LoadPropiedadAsync(slug);
         if (propiedad is null)
         {
-            return NotFound(new { success = false, message = "No se encontró la propiedad." });
+            return NotFound(new { success = false, message = UiText.T("Contract.ErrNotFound") });
         }
 
         if (string.IsNullOrWhiteSpace(request.ClientName))
         {
-            return BadRequest(new { success = false, message = "El nombre completo es obligatorio." });
+            return BadRequest(new { success = false, message = UiText.T("Contract.ErrNameRequired") });
         }
 
         if (string.IsNullOrWhiteSpace(request.ClientEmail) || !new EmailAddressAttribute().IsValid(request.ClientEmail))
         {
-            return BadRequest(new { success = false, message = "Ingresa un correo electrónico válido." });
+            return BadRequest(new { success = false, message = UiText.T("Contract.ErrEmailInvalid") });
         }
 
         var action = request.Action?.Trim().ToLowerInvariant();
         if (action is not ("sign" or "changes"))
         {
-            return BadRequest(new { success = false, message = "Elige firmar o enviar cambios." });
+            return BadRequest(new { success = false, message = UiText.T("Contract.ErrChooseAction") });
         }
 
         if (!StampSealSettings.TryParseOption(request.PurchaseOption, out var purchaseOption))
         {
-            return BadRequest(new { success = false, message = "Selecciona estampillas, sellos o ambos." });
+            return BadRequest(new { success = false, message = UiText.T("Stamps.ErrSelect") });
         }
 
         var selectedAmount = StampSealSettings.GetAmount(propiedad, purchaseOption);
@@ -78,13 +78,13 @@ public class StampsModel(AppDbContext context) : PageModel
         {
             if (string.IsNullOrWhiteSpace(request.SignatureDataUrl))
             {
-                return BadRequest(new { success = false, message = "Dibuja tu firma." });
+                return BadRequest(new { success = false, message = UiText.T("Contract.ErrDraw") });
             }
 
             var match = DataUrlPattern.Match(request.SignatureDataUrl);
             if (!match.Success)
             {
-                return BadRequest(new { success = false, message = "Imagen de firma inválida." });
+                return BadRequest(new { success = false, message = UiText.T("Contract.ErrSignatureInvalid") });
             }
 
             signatureContentType = match.Groups[1].Value;
@@ -94,17 +94,17 @@ public class StampsModel(AppDbContext context) : PageModel
             }
             catch
             {
-                return BadRequest(new { success = false, message = "Imagen de firma inválida." });
+                return BadRequest(new { success = false, message = UiText.T("Contract.ErrSignatureInvalid") });
             }
 
             if (signatureBytes.Length > 512 * 1024)
             {
-                return BadRequest(new { success = false, message = "La imagen de la firma es demasiado grande." });
+                return BadRequest(new { success = false, message = UiText.T("Contract.ErrSignatureLarge") });
             }
         }
         else if (string.IsNullOrWhiteSpace(proposedChanges))
         {
-            return BadRequest(new { success = false, message = "Describe los cambios que solicitas." });
+            return BadRequest(new { success = false, message = UiText.T("Contract.ErrDescribe") });
         }
 
         var submission = new StampSealSubmission
@@ -130,21 +130,22 @@ public class StampsModel(AppDbContext context) : PageModel
         {
             success = true,
             message = action == "sign"
-                ? "Tu firma fue enviada."
-                : "Tus cambios propuestos fueron enviados."
+                ? UiText.T("Contract.MsgSignatureOk")
+                : UiText.T("Contract.MsgChangesOk")
         });
     }
 
     private void ApplyRendered(Propiedad propiedad)
     {
         Propiedad = propiedad;
-        var contract = propiedad.StampSealContract ?? StampSealContractDefaults.CreateForProperty(propiedad.Id);
+        var (title, subtitle, noticeHtml, bodyHtml) =
+            StampSealContractDefaults.ResolveForPublic(propiedad.StampSealContract);
 
-        RenderedTitle = StampSealTemplateRenderer.Render(contract.Title, propiedad);
-        RenderedSubtitle = StampSealTemplateRenderer.Render(contract.Subtitle, propiedad);
-        RenderedNoticeHtml = StampSealTemplateRenderer.Render(contract.NoticeHtml, propiedad);
+        RenderedTitle = StampSealTemplateRenderer.Render(title, propiedad);
+        RenderedSubtitle = StampSealTemplateRenderer.Render(subtitle, propiedad);
+        RenderedNoticeHtml = StampSealTemplateRenderer.Render(noticeHtml, propiedad);
         RenderedBodyHtml = StampSealContractDynamicEnricher.Enrich(
-            StampSealTemplateRenderer.Render(contract.BodyHtml, propiedad),
+            StampSealTemplateRenderer.Render(bodyHtml, propiedad),
             propiedad);
         ViewData["Title"] = RenderedTitle;
     }

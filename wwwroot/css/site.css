@@ -1533,6 +1533,12 @@ body {
   border-top: 1px solid #e5e7eb;
 }
 
+.contract-lang-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
 .contract-header {
   background: #fff;
   border-radius: 1rem;
@@ -1888,7 +1894,9 @@ body {
   }
 
   .contract-sign-panel,
-  #contractSuccessModal {
+  #contractSuccessModal,
+  .contract-lang-bar,
+  .no-print {
     display: none !important;
   }
 

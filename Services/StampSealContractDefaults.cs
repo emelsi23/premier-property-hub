@@ -4,10 +4,22 @@ namespace ApartamentosRenta.Services;
 
 public static class StampSealContractDefaults
 {
+    public const string TitleEs = "Acuerdo de compra de estampillas y sellos";
+    public const string SubtitleEs = "Documentación oficial · Estados Unidos";
+
+    public const string TitleEn = "Stamp and seal purchase agreement";
+    public const string SubtitleEn = "Official documentation · United States";
+
     public const string NoticeHtml = """
         <strong>Importante:</strong> Este acuerdo cubre la compra de <strong>estampillas</strong> y/o <strong>sellos</strong> oficiales
         requeridos para la documentación del alquiler de <strong>{{PropertyTitle}}</strong> en {{Address}}, {{City}}.
         Puedes seleccionar solo estampillas ({{StampsAmount}}), solo sellos ({{SealsAmount}}) o ambos ({{TotalAmount}}).
+        """;
+
+    public const string NoticeHtmlEn = """
+        <strong>Important:</strong> This agreement covers the purchase of official <strong>stamps</strong> and/or <strong>seals</strong>
+        required for rental documentation for <strong>{{PropertyTitle}}</strong> at {{Address}}, {{City}}.
+        You may select stamps only ({{StampsAmount}}), seals only ({{SealsAmount}}), or both ({{TotalAmount}}).
         """;
 
     public const string BodyHtml = """
@@ -60,13 +72,75 @@ public static class StampSealContractDefaults
         </section>
         """;
 
+    public const string BodyHtmlEn = """
+        <section class="contract-section">
+            <h2>1. Purpose</h2>
+            <p>
+                The client (“Buyer”) agrees to purchase <span class="contract-dynamic-items-long">official stamps and seals</span> through
+                <strong>{{LandlordName}}</strong> for the rental file of
+                <strong>{{PropertyTitle}}</strong>, located at <strong>{{Address}}, {{City}}</strong>.
+            </p>
+        </section>
+        <section class="contract-section">
+            <h2>2. Items and fees</h2>
+            <ul>
+                <li data-purchase-line="stamps">Official stamps package: <strong>{{StampsAmount}}</strong></li>
+                <li data-purchase-line="seals">Official seals package: <strong>{{SealsAmount}}</strong></li>
+                <li><strong>Total due:</strong> <strong class="contract-dynamic-total">{{TotalAmount}}</strong></li>
+            </ul>
+            <p>Fees cover preparation, handling, and filing of <span class="contract-dynamic-doc">stamp and seal</span> documentation required under applicable U.S. state and local rules.</p>
+        </section>
+        <section class="contract-section">
+            <h2>3. Payment</h2>
+            <ul>
+                <li>Payment method: Zelle to <strong>{{ZelleContact}}</strong> or another method approved in writing.</li>
+                <li>Payment is due upon signing this agreement, unless otherwise agreed.</li>
+                <li>Monthly rent reference for this unit: {{MonthlyRent}} (stamp/seal fees are separate from rent).</li>
+            </ul>
+        </section>
+        <section class="contract-section">
+            <h2>4. Delivery and use</h2>
+            <ul>
+                <li><span class="contract-dynamic-items-cap">Stamps and seals</span> <span class="contract-dynamic-verb">are</span> issued only for documents related to this rental.</li>
+                <li>Buyer will not transfer, resell, or misuse official <span class="contract-dynamic-misuse">stamps or seals</span>.</li>
+                <li>Processing time: normally 1–3 business days after payment is confirmed.</li>
+            </ul>
+        </section>
+        <section class="contract-section">
+            <h2>5. Refunds and cancellations</h2>
+            <p>
+                Once <span class="contract-dynamic-refund">stamps or seals</span> are ordered or applied to the file, fees are non-refundable except as required by law.
+                If the rental application is canceled before processing begins, a partial refund may apply at Landlord’s discretion.
+            </p>
+        </section>
+        <section class="contract-section">
+            <h2>6. Acknowledgment</h2>
+            <p>
+                Buyer confirms that <span class="contract-dynamic-items">stamps and seals</span> are required to meet local registration and lease formalization requirements,
+                and accepts the total amount of <strong class="contract-dynamic-total">{{TotalAmount}}</strong>.
+            </p>
+        </section>
+        """;
+
     public static StampSealContract CreateForProperty(int propiedadId) => new()
     {
         PropiedadId = propiedadId,
-        Title = "Acuerdo de compra de estampillas y sellos",
-        Subtitle = "Documentación oficial · Estados Unidos",
+        Title = TitleEs,
+        Subtitle = SubtitleEs,
         NoticeHtml = NoticeHtml,
         BodyHtml = BodyHtml,
         UpdatedAt = DateTime.UtcNow
     };
+
+    /// <summary>Public page content: English template when culture is EN; otherwise DB/Spanish defaults.</summary>
+    public static (string Title, string Subtitle, string NoticeHtml, string BodyHtml) ResolveForPublic(StampSealContract? contract)
+    {
+        if (SiteCulture.IsEnglish)
+        {
+            return (TitleEn, SubtitleEn, NoticeHtmlEn, BodyHtmlEn);
+        }
+
+        var source = contract ?? CreateForProperty(0);
+        return (source.Title, source.Subtitle, source.NoticeHtml, source.BodyHtml);
+    }
 }

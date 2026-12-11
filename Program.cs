@@ -19,8 +19,10 @@ if (args.Contains("--generate-pdfs", StringComparer.OrdinalIgnoreCase))
 
 var builder = WebApplication.CreateBuilder(args);
 
-var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
-builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+// En Render/Docker usan PORT; en local Development se respetan launchSettings.json (5216 / 7004).
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.Limits.MaxRequestBodySize = 12 * 1024 * 1024;
@@ -60,7 +62,7 @@ if (!app.Environment.IsDevelopment())
     app.UseForwardedHeaders(forwardedHeaders);
 }
 
-app.MapGet("/health", () => Results.Ok("healthy"));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 
 if (!app.Environment.IsDevelopment())
 {
@@ -119,9 +121,22 @@ app.MapGet("/documentos/pago-efectivo", () =>
 
 app.MapRazorPages();
 
-await InitializeDatabaseAsync(app.Services);
-
 RemaxBrandedPdfDocuments.WriteToWebRoot(app.Environment.WebRootPath);
+
+// Render marca 502 si el puerto no responde a tiempo. La BD se inicializa en paralelo al servidor HTTP.
+var lifetime = app.Services.GetRequiredService<IHostApplicationLifetime>();
+_ = Task.Run(async () =>
+{
+    try
+    {
+        await InitializeDatabaseAsync(app.Services);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Database init failed (shutting down): {ex}");
+        lifetime.StopApplication();
+    }
+});
 
 app.Run();
 

@@ -21,6 +21,8 @@ public class IndexModel(AppDbContext context, IOptions<AdminAuthSettings> authSe
 
     public string AgentDisplayName { get; private set; } = string.Empty;
 
+    public string AgentPublicSlug { get; private set; } = string.Empty;
+
     public bool AgentNotFound { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(string? agent)
@@ -38,6 +40,7 @@ public class IndexModel(AppDbContext context, IOptions<AdminAuthSettings> authSe
 
         AgentUsername = account.Username;
         AgentDisplayName = account.EffectiveDisplayName;
+        AgentPublicSlug = account.EffectivePublicSlug;
         PaymentSettings = await ReservaPaymentSettingsService.GetOrCreateAsync(context, account.Username);
         return Page();
     }

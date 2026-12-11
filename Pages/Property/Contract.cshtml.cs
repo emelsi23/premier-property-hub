@@ -43,23 +43,23 @@ public class ContractModel(AppDbContext context) : PageModel
         var propiedad = await LoadPropiedadAsync(slug);
         if (propiedad is null)
         {
-            return NotFound(new { success = false, message = "No se encontró la propiedad." });
+            return NotFound(new { success = false, message = UiText.T("Contract.ErrNotFound") });
         }
 
         if (string.IsNullOrWhiteSpace(request.TenantName))
         {
-            return BadRequest(new { success = false, message = "El nombre completo es obligatorio." });
+            return BadRequest(new { success = false, message = UiText.T("Contract.ErrNameRequired") });
         }
 
         if (string.IsNullOrWhiteSpace(request.TenantEmail) || !new EmailAddressAttribute().IsValid(request.TenantEmail))
         {
-            return BadRequest(new { success = false, message = "Ingresa un correo electrónico válido." });
+            return BadRequest(new { success = false, message = UiText.T("Contract.ErrEmailInvalid") });
         }
 
         var action = request.Action?.Trim().ToLowerInvariant();
         if (action is not ("sign" or "changes"))
         {
-            return BadRequest(new { success = false, message = "Elige firmar o enviar cambios." });
+            return BadRequest(new { success = false, message = UiText.T("Contract.ErrChooseAction") });
         }
 
         byte[]? signatureBytes = null;
@@ -72,13 +72,13 @@ public class ContractModel(AppDbContext context) : PageModel
         {
             if (string.IsNullOrWhiteSpace(request.SignatureDataUrl))
             {
-                return BadRequest(new { success = false, message = "Dibuja tu firma." });
+                return BadRequest(new { success = false, message = UiText.T("Contract.ErrDraw") });
             }
 
             var match = DataUrlPattern.Match(request.SignatureDataUrl);
             if (!match.Success)
             {
-                return BadRequest(new { success = false, message = "Imagen de firma inválida." });
+                return BadRequest(new { success = false, message = UiText.T("Contract.ErrSignatureInvalid") });
             }
 
             signatureContentType = match.Groups[1].Value;
@@ -88,17 +88,17 @@ public class ContractModel(AppDbContext context) : PageModel
             }
             catch
             {
-                return BadRequest(new { success = false, message = "Imagen de firma inválida." });
+                return BadRequest(new { success = false, message = UiText.T("Contract.ErrSignatureInvalid") });
             }
 
             if (signatureBytes.Length > 512 * 1024)
             {
-                return BadRequest(new { success = false, message = "La imagen de la firma es demasiado grande." });
+                return BadRequest(new { success = false, message = UiText.T("Contract.ErrSignatureLarge") });
             }
         }
         else if (string.IsNullOrWhiteSpace(proposedChanges))
         {
-            return BadRequest(new { success = false, message = "Describe los cambios que solicitas." });
+            return BadRequest(new { success = false, message = UiText.T("Contract.ErrDescribe") });
         }
 
         var submission = new ContractSubmission
@@ -124,20 +124,21 @@ public class ContractModel(AppDbContext context) : PageModel
             success = true,
             submissionType = submission.SubmissionType.ToString(),
             message = submission.SubmissionType == ContractSubmissionType.Signature
-                ? "Tu firma fue enviada."
-                : "Tus cambios propuestos fueron enviados."
+                ? UiText.T("Contract.MsgSignatureOk")
+                : UiText.T("Contract.MsgChangesOk")
         });
     }
 
     private void ApplyRenderedContract(Propiedad propiedad)
     {
         Propiedad = propiedad;
-        var contract = propiedad.LeaseContract ?? LeaseContractDefaults.CreateForProperty(propiedad.Id);
+        var (title, subtitle, noticeHtml, bodyHtml) =
+            LeaseContractDefaults.ResolveForPublic(propiedad.LeaseContract);
 
-        RenderedTitle = ContractTemplateRenderer.Render(contract.Title, propiedad);
-        RenderedSubtitle = ContractTemplateRenderer.Render(contract.Subtitle, propiedad);
-        RenderedNoticeHtml = ContractTemplateRenderer.Render(contract.NoticeHtml, propiedad);
-        RenderedBodyHtml = ContractTemplateRenderer.Render(contract.BodyHtml, propiedad);
+        RenderedTitle = ContractTemplateRenderer.Render(title, propiedad);
+        RenderedSubtitle = ContractTemplateRenderer.Render(subtitle, propiedad);
+        RenderedNoticeHtml = ContractTemplateRenderer.Render(noticeHtml, propiedad);
+        RenderedBodyHtml = ContractTemplateRenderer.Render(bodyHtml, propiedad);
         ViewData["Title"] = RenderedTitle;
     }
 
