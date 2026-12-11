@@ -23,6 +23,8 @@ public class IndexModel(AppDbContext context, IOptions<AdminAuthSettings> authSe
 
     public string AgentPublicSlug { get; private set; } = string.Empty;
 
+    public string? AgentPhotoUrl { get; private set; }
+
     public bool AgentNotFound { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(string? agent)
@@ -41,6 +43,7 @@ public class IndexModel(AppDbContext context, IOptions<AdminAuthSettings> authSe
         AgentUsername = account.Username;
         AgentDisplayName = account.EffectiveDisplayName;
         AgentPublicSlug = account.EffectivePublicSlug;
+        AgentPhotoUrl = await ResolveAgentPhotoUrlAsync(account);
         PaymentSettings = await ReservaPaymentSettingsService.GetOrCreateAsync(context, account.Username);
         return Page();
     }
@@ -310,6 +313,25 @@ public class IndexModel(AppDbContext context, IOptions<AdminAuthSettings> authSe
                 }
                 : null
         });
+    }
+
+    private async Task<string?> ResolveAgentPhotoUrlAsync(AdminUserAccount account)
+    {
+        var slug = account.EffectivePublicSlug;
+        var agente = await context.Agentes
+            .AsNoTracking()
+            .Where(a => a.Activo)
+            .FirstOrDefaultAsync(a => a.Slug == slug);
+
+        if (agente is null && !string.Equals(slug, account.Username, StringComparison.OrdinalIgnoreCase))
+        {
+            agente = await context.Agentes
+                .AsNoTracking()
+                .Where(a => a.Activo)
+                .FirstOrDefaultAsync(a => a.Slug == account.Username);
+        }
+
+        return string.IsNullOrWhiteSpace(agente?.FotoUrl) ? null : agente.FotoUrl;
     }
 
     private bool TryResolveAgent(string? agent, out AdminUserAccount account)
