@@ -65,6 +65,26 @@ Optional env vars (Render sets `PORT` automatically):
 |----------|--------|
 | `ASPNETCORE_ENVIRONMENT` | `Production` |
 
+### 3b. Keep admin changes after deploy
+
+A deploy **replaces the app container**. Code comes from Git; **data** must live outside the container.
+
+| What you change in the web admin | Where it must be stored |
+|----------------------------------|-------------------------|
+| Reservas, pagos Zelle, montos, textos en BD | **PostgreSQL** (`DATABASE_URL` linked to the web service) |
+| Fotos de agentes / propiedades (`/uploads/...`) | **Persistent disk** (see below) or they disappear on the next deploy |
+| Users/passwords in `appsettings.json` | **Git** (change locally, commit, deploy) |
+
+**PostgreSQL (required for production):** In service **Logs**, confirm `Database target: PostgreSQL host=...`. If it says `SQLite (local)`, nothing in the DB will survive deploy — link Postgres in **Environment → Add from database**.
+
+**Uploads disk (recommended):** Web service → **Disks** → add a disk (e.g. 1 GB), mount path `/var/data/uploads`. Then add:
+
+| Variable | Value |
+|----------|--------|
+| `UPLOADS_ROOT` | `/var/data/uploads` |
+
+Redeploy. New uploads are stored on the disk; deploys only update code/migrations, not your files.
+
 ### 4. Deploy
 
 **Manual Deploy** → **Deploy latest commit**

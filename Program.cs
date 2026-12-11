@@ -2,6 +2,7 @@ using ApartamentosRenta.Data;
 using ApartamentosRenta.Services;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Infrastructure;
 
@@ -32,6 +33,7 @@ builder.Services.Configure<FormOptions>(options =>
     options.MultipartBodyLengthLimit = 12 * 1024 * 1024;
 });
 
+builder.Services.AddSingleton<UploadStoragePaths>();
 builder.Services.AddScoped<PropertyPhotoUploadService>();
 builder.Services.AddScoped<AgentPhotoUploadService>();
 builder.Services.AddScoped<FurniturePhotoUploadService>();
@@ -72,6 +74,18 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+var uploadPaths = app.Services.GetRequiredService<UploadStoragePaths>();
+if (uploadPaths.UsesPersistentRoot)
+{
+    Directory.CreateDirectory(uploadPaths.RootDirectory);
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(uploadPaths.RootDirectory),
+        RequestPath = "/uploads"
+    });
+    Console.WriteLine($"Serving user uploads from persistent disk: {uploadPaths.RootDirectory}");
+}
 app.UseRequestLocalization();
 app.UseRouting();
 app.UseAuthentication();

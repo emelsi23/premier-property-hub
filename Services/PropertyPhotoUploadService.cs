@@ -1,9 +1,8 @@
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 
 namespace ApartamentosRenta.Services;
 
-public sealed class PropertyPhotoUploadService(IWebHostEnvironment environment)
+public sealed class PropertyPhotoUploadService(UploadStoragePaths uploadPaths)
 {
     public const long MaxBytes = 5 * 1024 * 1024;
 
@@ -15,10 +14,7 @@ public sealed class PropertyPhotoUploadService(IWebHostEnvironment environment)
         "image/gif"
     ];
 
-    private readonly string _baseDirectory = Path.Combine(
-        environment.WebRootPath,
-        "uploads",
-        "properties");
+    private readonly string _baseDirectory = uploadPaths.PropertiesDirectory;
 
     public IReadOnlyList<string> ValidateFiles(IReadOnlyList<IFormFile> files)
     {

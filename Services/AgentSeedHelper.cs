@@ -42,6 +42,16 @@ public static class AgentSeedHelper
         await SyncAgentWhatsAppFromTelefonoAsync(context);
     }
 
+    private static void ApplyStockPhotoOnly(Agente existing, Agente definition)
+    {
+        if (string.IsNullOrWhiteSpace(existing.FotoUrl)
+            || existing.FotoUrl.StartsWith("/images/agents/", StringComparison.OrdinalIgnoreCase)
+            || existing.FotoUrl.Contains("unsplash.com", StringComparison.OrdinalIgnoreCase))
+        {
+            existing.FotoUrl = definition.FotoUrl;
+        }
+    }
+
     private static async Task RenameAgentSlugAsync(AppDbContext context, string fromSlug, string toSlug)
     {
         var from = await context.Agentes.FirstOrDefaultAsync(a => a.Slug == fromSlug);
@@ -123,7 +133,7 @@ public static class AgentSeedHelper
         else if (definition.Slug == "omar-aguilar-velasquez")
         {
             existing.FechaVerificacion = BeboVerificationDate;
-            existing.FotoUrl = definition.FotoUrl;
+            ApplyStockPhotoOnly(existing, definition);
             existing.Telefono = definition.Telefono;
             existing.WhatsAppNumber = definition.WhatsAppNumber;
             existing.CodigoVerificacion = definition.CodigoVerificacion;
@@ -131,14 +141,14 @@ public static class AgentSeedHelper
         else if (definition.Slug == "rosaura-esteban-vergara")
         {
             existing.FechaVerificacion = RosauraEstebanVerificationDate;
-            existing.FotoUrl = definition.FotoUrl;
+            ApplyStockPhotoOnly(existing, definition);
             existing.NombreCompleto = definition.NombreCompleto;
             existing.CodigoVerificacion = definition.CodigoVerificacion;
         }
         else if (definition.Slug == "cesar-ramirez-castaneda")
         {
             existing.FechaVerificacion = CesarRamirezVerificationDate;
-            existing.FotoUrl = definition.FotoUrl;
+            ApplyStockPhotoOnly(existing, definition);
             existing.NombreCompleto = definition.NombreCompleto;
             existing.CodigoVerificacion = definition.CodigoVerificacion;
         }

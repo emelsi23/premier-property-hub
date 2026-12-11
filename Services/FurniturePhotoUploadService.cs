@@ -1,9 +1,8 @@
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 
 namespace ApartamentosRenta.Services;
 
-public sealed class FurniturePhotoUploadService(IWebHostEnvironment environment)
+public sealed class FurniturePhotoUploadService(UploadStoragePaths uploadPaths)
 {
     public const long MaxBytes = 8 * 1024 * 1024;
 
@@ -15,10 +14,7 @@ public sealed class FurniturePhotoUploadService(IWebHostEnvironment environment)
         "image/gif"
     ];
 
-    private readonly string _baseDirectory = Path.Combine(
-        environment.WebRootPath,
-        "uploads",
-        "furniture");
+    private readonly string _baseDirectory = uploadPaths.FurnitureDirectory;
 
     public IReadOnlyList<string> ValidateFiles(IReadOnlyList<IFormFile> files)
     {
@@ -82,8 +78,11 @@ public sealed class FurniturePhotoUploadService(IWebHostEnvironment environment)
             return;
         }
 
-        var relative = url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
-        var fullPath = Path.Combine(environment.WebRootPath, relative);
+        const string prefix = "/uploads/";
+        var relative = url.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+            ? url[prefix.Length..]
+            : url.TrimStart('/');
+        var fullPath = Path.Combine(uploadPaths.RootDirectory, relative.Replace('/', Path.DirectorySeparatorChar));
         if (File.Exists(fullPath))
         {
             File.Delete(fullPath);
