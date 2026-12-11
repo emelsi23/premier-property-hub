@@ -21,6 +21,9 @@ public static class AgentSeedHelper
     private static readonly DateTime BeboVerificationDate =
         new(2020, 6, 8, 0, 0, 0, DateTimeKind.Utc);
 
+    private static readonly DateTime RosauraEstebanVerificationDate =
+        new(2018, 9, 12, 0, 0, 0, DateTimeKind.Utc);
+
     public static async Task EnsureSampleAgentAsync(AppDbContext context)
     {
         await EnsureAgentAsync(context, BuildMariaAngelica());
@@ -31,6 +34,7 @@ public static class AgentSeedHelper
         await EnsureAgentAsync(context, BuildVictorSanchez());
         await RenameAgentSlugAsync(context, "bebo", "omar-aguilar-velasquez");
         await EnsureAgentAsync(context, BuildBebo());
+        await EnsureAgentAsync(context, BuildRosauraEstebanVergara());
         await SyncAgentWhatsAppFromTelefonoAsync(context);
     }
 
@@ -118,6 +122,13 @@ public static class AgentSeedHelper
             existing.FotoUrl = definition.FotoUrl;
             existing.Telefono = definition.Telefono;
             existing.WhatsAppNumber = definition.WhatsAppNumber;
+            existing.CodigoVerificacion = definition.CodigoVerificacion;
+        }
+        else if (definition.Slug == "rosaura-esteban-vergara")
+        {
+            existing.FechaVerificacion = RosauraEstebanVerificationDate;
+            existing.FotoUrl = definition.FotoUrl;
+            existing.NombreCompleto = definition.NombreCompleto;
             existing.CodigoVerificacion = definition.CodigoVerificacion;
         }
         else if (existing.Verificado && existing.FechaVerificacion is null)
@@ -329,6 +340,35 @@ public static class AgentSeedHelper
         Activo = true,
         FechaVerificacion = VictorSanchezVerificationDate,
         FechaCreacion = VictorSanchezVerificationDate,
+        FechaActualizacion = DateTime.UtcNow
+    };
+
+    private static Agente BuildRosauraEstebanVergara() => new()
+    {
+        NombreCompleto = "Rosaura Esteban Vergara",
+        Slug = "rosaura-esteban-vergara",
+        FotoUrl = "/images/agents/rosaura-esteban-vergara.jpg",
+        RolTitulo = "Agente inmobiliario RE/MAX · Texas & Florida",
+        Calificacion = 4.9m,
+        TotalResenas = 73,
+        NumeroLicencia = "TX-RE-5582914",
+        EstadoLicencia = "Texas",
+        AnosExperiencia = 8,
+        Biografia =
+            "Agente verificada de Premier Property Hub. Acompaño a familias y profesionales en alquileres residenciales con visitas coordinadas, reserva con exclusividad de fecha y un proceso claro en español e inglés antes de cualquier pago.",
+        WhatsAppNumber = AgentWhatsAppFromTelefono("(945) 384-6408"),
+        Email = "rosaura.esteban@premierpropertyhub.com",
+        Telefono = "(945) 384-6408",
+        AreasServicio = "Houston, Dallas, Miami, Orlando, San Antonio, Texas, Florida",
+        Idiomas = "Español, Inglés",
+        PropiedadesActivas = 26,
+        TiempoRespuestaHoras = 1m,
+        PorcentajeRespuesta = 99,
+        CodigoVerificacion = "PPH-REV9",
+        Verificado = true,
+        Activo = true,
+        FechaVerificacion = RosauraEstebanVerificationDate,
+        FechaCreacion = RosauraEstebanVerificationDate,
         FechaActualizacion = DateTime.UtcNow
     };
 
