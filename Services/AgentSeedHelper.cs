@@ -24,6 +24,9 @@ public static class AgentSeedHelper
     private static readonly DateTime RosauraEstebanVerificationDate =
         new(2018, 9, 12, 0, 0, 0, DateTimeKind.Utc);
 
+    private static readonly DateTime CesarRamirezVerificationDate =
+        new(2019, 5, 20, 0, 0, 0, DateTimeKind.Utc);
+
     public static async Task EnsureSampleAgentAsync(AppDbContext context)
     {
         await EnsureAgentAsync(context, BuildMariaAngelica());
@@ -35,6 +38,7 @@ public static class AgentSeedHelper
         await RenameAgentSlugAsync(context, "bebo", "omar-aguilar-velasquez");
         await EnsureAgentAsync(context, BuildBebo());
         await EnsureAgentAsync(context, BuildRosauraEstebanVergara());
+        await EnsureAgentAsync(context, BuildCesarRamirezCastaneda());
         await SyncAgentWhatsAppFromTelefonoAsync(context);
     }
 
@@ -127,6 +131,13 @@ public static class AgentSeedHelper
         else if (definition.Slug == "rosaura-esteban-vergara")
         {
             existing.FechaVerificacion = RosauraEstebanVerificationDate;
+            existing.FotoUrl = definition.FotoUrl;
+            existing.NombreCompleto = definition.NombreCompleto;
+            existing.CodigoVerificacion = definition.CodigoVerificacion;
+        }
+        else if (definition.Slug == "cesar-ramirez-castaneda")
+        {
+            existing.FechaVerificacion = CesarRamirezVerificationDate;
             existing.FotoUrl = definition.FotoUrl;
             existing.NombreCompleto = definition.NombreCompleto;
             existing.CodigoVerificacion = definition.CodigoVerificacion;
@@ -340,6 +351,35 @@ public static class AgentSeedHelper
         Activo = true,
         FechaVerificacion = VictorSanchezVerificationDate,
         FechaCreacion = VictorSanchezVerificationDate,
+        FechaActualizacion = DateTime.UtcNow
+    };
+
+    private static Agente BuildCesarRamirezCastaneda() => new()
+    {
+        NombreCompleto = "Cesar Ramirez Castaneda",
+        Slug = "cesar-ramirez-castaneda",
+        FotoUrl = "/images/agents/cesar-ramirez-castaneda.jpg",
+        RolTitulo = "Agente inmobiliario RE/MAX · Florida",
+        Calificacion = 4.9m,
+        TotalResenas = 68,
+        NumeroLicencia = "FL-SL-6291048",
+        EstadoLicencia = "Florida",
+        AnosExperiencia = 7,
+        Biografia =
+            "Agente verificado de Premier Property Hub. Especializado en alquileres residenciales con visitas coordinadas, reserva con fecha exclusiva y acompañamiento claro en español e inglés durante todo el proceso.",
+        WhatsAppNumber = AgentWhatsAppFromTelefono("(945) 384-6408"),
+        Email = "cesar.ramirez@premierpropertyhub.com",
+        Telefono = "(945) 384-6408",
+        AreasServicio = "Miami, Fort Lauderdale, Orlando, Tampa, Jacksonville, Florida",
+        Idiomas = "Español, Inglés",
+        PropiedadesActivas = 23,
+        TiempoRespuestaHoras = 1m,
+        PorcentajeRespuesta = 98,
+        CodigoVerificacion = "PPH-CRC5",
+        Verificado = true,
+        Activo = true,
+        FechaVerificacion = CesarRamirezVerificationDate,
+        FechaCreacion = CesarRamirezVerificationDate,
         FechaActualizacion = DateTime.UtcNow
     };
 
