@@ -37,8 +37,9 @@ public static class AgentSeedHelper
         await EnsureAgentAsync(context, BuildVictorSanchez());
         await RenameAgentSlugAsync(context, "bebo", "omar-aguilar-velasquez");
         await EnsureAgentAsync(context, BuildBebo());
-        await RenameAgentSlugAsync(context, "rosaura-esteban-vergara", "flor-alicia-leon");
+        var preservedFlorPhoto = await RemoveBrokenFlorProfilesAsync(context);
         await EnsureAgentAsync(context, BuildFlorAliciaLeon());
+        await RestoreFlorPhotoAsync(context, preservedFlorPhoto);
         await EnsureAgentAsync(context, BuildCesarRamirezCastaneda());
         await SyncAgentWhatsAppFromTelefonoAsync(context);
     }
@@ -51,6 +52,54 @@ public static class AgentSeedHelper
         {
             existing.FotoUrl = definition.FotoUrl;
         }
+    }
+
+    private static async Task<(byte[] Data, string ContentType)?> RemoveBrokenFlorProfilesAsync(AppDbContext context)
+    {
+        var leftovers = await context.Agentes
+            .Where(a => a.Slug == "rosaura-esteban-vergara"
+                || a.NombreCompleto == "Rosaura Esteban Vergara"
+                || (a.Slug == "flor-alicia-leon" && a.FotoUrl.StartsWith("/uploads/")))
+            .ToListAsync();
+
+        if (leftovers.Count == 0)
+        {
+            return null;
+        }
+
+        (byte[] Data, string ContentType)? preserved = null;
+        foreach (var agent in leftovers.OrderBy(a => a.Slug == "rosaura-esteban-vergara" ? 1 : 0))
+        {
+            var foto = await context.AgenteFotos.FirstOrDefaultAsync(f => f.AgenteId == agent.Id);
+            if (foto?.Data is { Length: > 0 })
+            {
+                preserved = (foto.Data, string.IsNullOrWhiteSpace(foto.ContentType) ? "image/jpeg" : foto.ContentType);
+            }
+        }
+
+        context.Agentes.RemoveRange(leftovers);
+        await context.SaveChangesAsync();
+        Console.WriteLine($"Perfiles viejos de Rosaura/Flor eliminados: {leftovers.Count}");
+        return preserved;
+    }
+
+    private static async Task RestoreFlorPhotoAsync(AppDbContext context, (byte[] Data, string ContentType)? photo)
+    {
+        if (photo is null)
+        {
+            return;
+        }
+
+        var flor = await context.Agentes.FirstOrDefaultAsync(a => a.Slug == "flor-alicia-leon");
+        if (flor is null)
+        {
+            return;
+        }
+
+        await AgentPhotoStore.SaveAsync(context, flor.Id, photo.Value.Data, photo.Value.ContentType);
+        flor.FotoUrl = AgentPhotoUploadService.PublicUrl(flor.Id);
+        flor.FechaActualizacion = DateTime.UtcNow;
+        await context.SaveChangesAsync();
     }
 
     private static async Task RenameAgentSlugAsync(AppDbContext context, string fromSlug, string toSlug)
