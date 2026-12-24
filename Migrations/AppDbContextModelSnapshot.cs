@@ -136,6 +136,28 @@ namespace ApartamentosRenta.Migrations
                     b.ToTable("Agentes");
                 });
 
+            modelBuilder.Entity("ApartamentosRenta.Models.AgenteFoto", b =>
+                {
+                    b.Property<int>("AgenteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("AgenteId");
+
+                    b.ToTable("AgenteFotos");
+                });
+
             modelBuilder.Entity("ApartamentosRenta.Models.Cita", b =>
                 {
                     b.Property<int>("Id")
@@ -878,6 +900,17 @@ namespace ApartamentosRenta.Migrations
                     b.HasIndex("SubmittedAt");
 
                     b.ToTable("StampSealSubmissions");
+                });
+
+            modelBuilder.Entity("ApartamentosRenta.Models.AgenteFoto", b =>
+                {
+                    b.HasOne("ApartamentosRenta.Models.Agente", "Agente")
+                        .WithOne()
+                        .HasForeignKey("ApartamentosRenta.Models.AgenteFoto", "AgenteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Agente");
                 });
 
             modelBuilder.Entity("ApartamentosRenta.Models.Cita", b =>

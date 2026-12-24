@@ -38,7 +38,8 @@ public sealed class AgentPhotoUploadService(UploadStoragePaths uploadPaths)
 
     public async Task<string?> SaveAsync(int agentId, IFormFile? file)
     {
-        if (file is null || file.Length == 0 || file.Length > MaxBytes || !IsAllowedImage(file))
+        var stored = await ReadAsync(file);
+        if (stored is null)
         {
             return null;
         }
@@ -46,15 +47,31 @@ public sealed class AgentPhotoUploadService(UploadStoragePaths uploadPaths)
         var directory = Path.Combine(_baseDirectory, agentId.ToString());
         Directory.CreateDirectory(directory);
 
-        var extension = ResolveExtension(file);
+        var extension = ResolveExtension(file!);
         var fileName = $"{Guid.NewGuid():N}{extension}";
         var fullPath = Path.Combine(directory, fileName);
+        await File.WriteAllBytesAsync(fullPath, stored.Value.Bytes);
 
-        await using var stream = File.Create(fullPath);
-        await file.CopyToAsync(stream);
-
-        return $"/uploads/agents/{agentId}/{fileName}";
+        return PublicUrl(agentId);
     }
+
+    public async Task<(byte[] Bytes, string ContentType)?> ReadAsync(IFormFile? file)
+    {
+        if (file is null || file.Length == 0 || file.Length > MaxBytes || !IsAllowedImage(file))
+        {
+            return null;
+        }
+
+        await using var stream = file.OpenReadStream();
+        using var ms = new MemoryStream();
+        await stream.CopyToAsync(ms);
+        var contentType = string.IsNullOrWhiteSpace(file.ContentType) || file.ContentType == "application/octet-stream"
+            ? "image/jpeg"
+            : file.ContentType;
+        return (ms.ToArray(), contentType);
+    }
+
+    public static string PublicUrl(int agentId) => $"/media/agente/{agentId}";
 
     private static bool IsAllowedImage(IFormFile file)
     {

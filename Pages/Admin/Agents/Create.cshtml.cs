@@ -53,10 +53,11 @@ public class CreateModel(AppDbContext context, AgentPhotoUploadService photoUplo
         context.Agentes.Add(agente);
         await context.SaveChangesAsync();
 
-        var uploaded = await photoUpload.SaveAsync(agente.Id, FotoUpload);
-        if (!string.IsNullOrWhiteSpace(uploaded))
+        var uploaded = await photoUpload.ReadAsync(FotoUpload);
+        if (uploaded is not null)
         {
-            agente.FotoUrl = uploaded;
+            await AgentPhotoStore.SaveAsync(context, agente.Id, uploaded.Value.Bytes, uploaded.Value.ContentType);
+            agente.FotoUrl = AgentPhotoUploadService.PublicUrl(agente.Id);
             await context.SaveChangesAsync();
         }
 

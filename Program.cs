@@ -86,6 +86,17 @@ if (uploadPaths.UsesPersistentRoot)
     });
     Console.WriteLine($"Serving user uploads from persistent disk: {uploadPaths.RootDirectory}");
 }
+
+var webRootUploads = Path.Combine(app.Environment.WebRootPath, "uploads");
+if (Directory.Exists(webRootUploads)
+    && !string.Equals(Path.GetFullPath(webRootUploads), Path.GetFullPath(uploadPaths.RootDirectory), StringComparison.OrdinalIgnoreCase))
+{
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(webRootUploads),
+        RequestPath = "/uploads"
+    });
+}
 app.UseRequestLocalization();
 app.UseRouting();
 app.UseAuthentication();
@@ -100,6 +111,21 @@ app.MapGet("/casa/{slug}/gracias", (string slug) => Results.Redirect($"/property
 app.MapGet("/Admin/Citas/{**path}", () => Results.Redirect("/Admin/Appointments", permanent: true));
 
 app.MapGet("/agent/{slug}", (string slug) => Results.Redirect($"/agente/{slug}", permanent: false));
+
+app.MapGet("/media/agente/{id:int}", async (int id, AppDbContext db) =>
+{
+    var foto = await db.AgenteFotos.AsNoTracking()
+        .Where(f => f.AgenteId == id)
+        .Select(f => new { f.Data, f.ContentType })
+        .FirstOrDefaultAsync();
+
+    if (foto is null || foto.Data.Length == 0)
+    {
+        return Results.NotFound();
+    }
+
+    return Results.File(foto.Data, string.IsNullOrWhiteSpace(foto.ContentType) ? "image/jpeg" : foto.ContentType);
+});
 
 app.MapGet("/api/agentes/{slug}", async (string slug, AppDbContext db, HttpContext http) =>
 {

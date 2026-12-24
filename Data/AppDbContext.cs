@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<StampSealContract> StampSealContracts => Set<StampSealContract>();
     public DbSet<StampSealSubmission> StampSealSubmissions => Set<StampSealSubmission>();
     public DbSet<Agente> Agentes => Set<Agente>();
+    public DbSet<AgenteFoto> AgenteFotos => Set<AgenteFoto>();
     public DbSet<ReservaGenerica> ReservasGenericas => Set<ReservaGenerica>();
     public DbSet<ReservaPaymentSettings> ReservaPaymentSettings => Set<ReservaPaymentSettings>();
     public DbSet<FurnitureCategory> FurnitureCategories => Set<FurnitureCategory>();
@@ -105,6 +106,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.HasIndex(a => a.Slug).IsUnique();
             entity.HasIndex(a => a.Activo);
             entity.HasIndex(a => a.CodigoVerificacion);
+        });
+
+        modelBuilder.Entity<AgenteFoto>(entity =>
+        {
+            entity.HasKey(f => f.AgenteId);
+            entity.Property(f => f.ContentType).HasMaxLength(80);
+            entity.HasOne(f => f.Agente)
+                .WithOne()
+                .HasForeignKey<AgenteFoto>(f => f.AgenteId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ReservaGenerica>(entity =>

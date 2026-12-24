@@ -54,10 +54,11 @@ public class EditModel(AppDbContext context, AgentPhotoUploadService photoUpload
         agente.Slug = await AgenteHelper.BuildSlugAsync(context, Input.NombreCompleto, Input.Slug ?? agente.Slug, id);
         AgenteHelper.ApplyInput(agente, Input);
 
-        var uploaded = await photoUpload.SaveAsync(agente.Id, FotoUpload);
-        if (!string.IsNullOrWhiteSpace(uploaded))
+        var uploaded = await photoUpload.ReadAsync(FotoUpload);
+        if (uploaded is not null)
         {
-            agente.FotoUrl = uploaded;
+            await AgentPhotoStore.SaveAsync(context, agente.Id, uploaded.Value.Bytes, uploaded.Value.ContentType);
+            agente.FotoUrl = AgentPhotoUploadService.PublicUrl(agente.Id);
         }
 
         await context.SaveChangesAsync();
