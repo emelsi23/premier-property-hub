@@ -23,6 +23,11 @@ public class PerfilModel(AppDbContext context) : PageModel
 
     public async Task<IActionResult> OnGetAsync(string slug)
     {
+        if (string.Equals(slug, "rosaura-esteban-vergara", StringComparison.OrdinalIgnoreCase))
+        {
+            return RedirectPermanent("/agente/flor-alicia-leon");
+        }
+
         var agente = await context.Agentes
             .AsNoTracking()
             .FirstOrDefaultAsync(a => a.Slug == slug && a.Activo);

@@ -21,7 +21,7 @@ public static class AgentSeedHelper
     private static readonly DateTime BeboVerificationDate =
         new(2020, 6, 8, 0, 0, 0, DateTimeKind.Utc);
 
-    private static readonly DateTime RosauraEstebanVerificationDate =
+    private static readonly DateTime FlorAliciaLeonVerificationDate =
         new(2018, 9, 12, 0, 0, 0, DateTimeKind.Utc);
 
     private static readonly DateTime CesarRamirezVerificationDate =
@@ -37,7 +37,8 @@ public static class AgentSeedHelper
         await EnsureAgentAsync(context, BuildVictorSanchez());
         await RenameAgentSlugAsync(context, "bebo", "omar-aguilar-velasquez");
         await EnsureAgentAsync(context, BuildBebo());
-        await EnsureAgentAsync(context, BuildRosauraEstebanVergara());
+        await RenameAgentSlugAsync(context, "rosaura-esteban-vergara", "flor-alicia-leon");
+        await EnsureAgentAsync(context, BuildFlorAliciaLeon());
         await EnsureAgentAsync(context, BuildCesarRamirezCastaneda());
         await SyncAgentWhatsAppFromTelefonoAsync(context);
     }
@@ -138,9 +139,9 @@ public static class AgentSeedHelper
             existing.WhatsAppNumber = definition.WhatsAppNumber;
             existing.CodigoVerificacion = definition.CodigoVerificacion;
         }
-        else if (definition.Slug == "rosaura-esteban-vergara")
+        else if (definition.Slug == "flor-alicia-leon")
         {
-            existing.FechaVerificacion = RosauraEstebanVerificationDate;
+            existing.FechaVerificacion = FlorAliciaLeonVerificationDate;
             ApplyStockPhotoOnly(existing, definition);
             existing.NombreCompleto = definition.NombreCompleto;
             existing.CodigoVerificacion = definition.CodigoVerificacion;
@@ -393,10 +394,10 @@ public static class AgentSeedHelper
         FechaActualizacion = DateTime.UtcNow
     };
 
-    private static Agente BuildRosauraEstebanVergara() => new()
+    private static Agente BuildFlorAliciaLeon() => new()
     {
-        NombreCompleto = "Rosaura Esteban Vergara",
-        Slug = "rosaura-esteban-vergara",
+        NombreCompleto = "Flor Alicia Leon",
+        Slug = "flor-alicia-leon",
         FotoUrl = "/images/agents/rosaura-esteban-vergara.jpg",
         RolTitulo = "Agente inmobiliario RE/MAX · Texas & Florida",
         Calificacion = 4.9m,
@@ -407,7 +408,7 @@ public static class AgentSeedHelper
         Biografia =
             "Agente verificada de Premier Property Hub. Acompaño a familias y profesionales en alquileres residenciales con visitas coordinadas, reserva con exclusividad de fecha y un proceso claro en español e inglés antes de cualquier pago.",
         WhatsAppNumber = AgentWhatsAppFromTelefono("(945) 384-6408"),
-        Email = "rosaura.esteban@premierpropertyhub.com",
+        Email = "flor.alicia@premierpropertyhub.com",
         Telefono = "(945) 384-6408",
         AreasServicio = "Houston, Dallas, Miami, Orlando, San Antonio, Texas, Florida",
         Idiomas = "Español, Inglés",
@@ -417,8 +418,8 @@ public static class AgentSeedHelper
         CodigoVerificacion = "PPH-REV9",
         Verificado = true,
         Activo = true,
-        FechaVerificacion = RosauraEstebanVerificationDate,
-        FechaCreacion = RosauraEstebanVerificationDate,
+        FechaVerificacion = FlorAliciaLeonVerificationDate,
+        FechaCreacion = FlorAliciaLeonVerificationDate,
         FechaActualizacion = DateTime.UtcNow
     };
 

@@ -34,6 +34,11 @@ public class IndexModel(AppDbContext context, IOptions<AdminAuthSettings> authSe
             return RedirectPermanent("/reserva/alexis-morgan");
         }
 
+        if (string.Equals(AdminUsers.Slugify(agent), "rosaura-esteban-vergara", StringComparison.Ordinal))
+        {
+            return RedirectPermanent("/reserva/flor-alicia-leon");
+        }
+
         if (!TryResolveAgent(agent, out var account))
         {
             AgentNotFound = true;

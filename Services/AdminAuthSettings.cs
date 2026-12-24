@@ -131,6 +131,7 @@ public static class AdminUsers
         key = key switch
         {
             "junior-linarez" => "alexis-morgan",
+            "rosaura-esteban-vergara" => "flor-alicia-leon",
             _ => key
         };
 
